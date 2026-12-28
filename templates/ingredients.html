@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Kozmetik Bileşen Kütüphanesi — SkinAI{% endblock %}
+{% block meta_description %}Niacinamide, Hyaluronic Acid, Retinol, Salicylic Acid, Vitamin C ve 16 kozmetik bileşenin etki mekanizmasını ve kanıt düzeyini inceleyin.{% endblock %}
+
+{% block content %}
+<section class="page-hero compact-hero">
+  <div class="container">
+    <span class="section-kicker">Bilimsel Ansiklopedi</span>
+    <h1 class="page-title">Kozmetik Bileşen Kütüphanesi</h1>
+    <p class="page-subtitle">
+      Niacinamide, Hyaluronic Acid, Retinol, Salicylic Acid, Vitamin C ve sık kullanılan diğer bileşenlerin etki mekanizmasını, kanıt düzeyini ve uyumluluk bilgilerini inceleyin.
+    </p>
+  </div>
+</section>
+
+<section class="section pt-0" data-initial-slug="{{ selected_slug }}">
+  <div class="container">
+    <form method="get" action="{{ url_for('ingredients_page') }}" class="filter-bar ingredients-filter-bar" id="ingredientFilterForm">
+      <div class="search-wrap">
+        <label for="ingredientSearchInput" class="sr-only">Bileşen ara</label>
+        <input type="search" id="ingredientSearchInput" name="q" value="{{ search_query }}" maxlength="80"
+               class="text-input" placeholder="INCI veya Türkçe ad ara (ör. Niacinamide, Retinol, Seramid)...">
+      </div>
+      <div class="filter-select-wrap">
+        <label for="ingredientSkinFilter" class="sr-only">Cilt tipine göre filtrele</label>
+        <select id="ingredientSkinFilter" name="cilt" class="select-input">
+          <option value="">Tüm cilt tipleri</option>
+          {% for skin in skin_filters %}
+          <option value="{{ skin }}" {% if selected_skin == skin %}selected{% endif %}>{{ skin }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if selected_function %}
+      <input type="hidden" name="islev" value="{{ selected_function }}">
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Filtrele</button>
+      {% if search_query or selected_function or selected_skin %}
+      <a href="{{ url_for('ingredients_page') }}" class="btn btn-ghost">Sıfırla</a>
+      {% endif %}
+    </form>
+
+    <div class="chip-row" role="navigation" aria-label="Bileşen işlev filtreleri">
+      <a href="{{ url_for('ingredients_page', q=search_query if search_query else None, cilt=selected_skin if selected_skin else None) }}"
+         class="filter-chip {% if not selected_function %}is-active{% endif %}">
+        Tüm İşlevler
+      </a>
+      {% for cat in categories %}
+      <a href="{{ url_for('ingredients_page', islev=cat, q=search_query if search_query else None, cilt=selected_skin if selected_skin else None) }}"
+         class="filter-chip {% if selected_function == cat %}is-active{% endif %}">
+        {{ cat }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="results-meta">
+      <span id="ingredientsCountLabel">{{ ingredients|length }} bileşen listeleniyor</span>
+    </div>
+
+    {% if ingredients %}
+    <div class="cards-grid cards-grid-3" id="ingredientsGrid">
+      {% for ing in ingredients %}
+      <article class="ingredient-card" data-ingredient-slug="{{ ing.slug }}">
+        <div class="ing-card-top">
+          <span class="func-pill">{{ ing.function_category }}</span>
+          <span class="evidence-pill evidence-{{ 'high' if ing.evidence_level == 'Yüksek' else 'medium' }}">
+            {{ ing.evidence_level }} Kanıt
+          </span>
+        </div>
+        <h2 class="ing-card-title">{{ ing.name }}</h2>
+        <p class="ing-card-tr">{{ ing.turkish_name }}</p>
+        <p class="ing-card-inci">{{ ing.inci_name }}</p>
+        <p class="ing-card-summary">{{ ing.summary }}</p>
+        <div class="ing-card-tags">
+          {% for st in ing.suitable_skin_types[:3] %}
+          <span class="skin-tag">{{ st }}</span>
+          {% endfor %}
+        </div>
+        <div class="ing-card-foot">
+          <span class="meta-subtle" data-view-counter="{{ ing.slug }}">{{ ing.view_count }} inceleme</span>
+          <button type="button" class="card-cta-btn" data-open-ingredient="{{ ing.slug }}">
+            Detayları incele →
+          </button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>Eşleşen kozmetik bileşen bulunamadı</h3>
+      <p>Filtreleri sıfırlayarak tüm bileşen kütüphanesini görüntüleyebilirsiniz.</p>
+      <a href="{{ url_for('ingredients_page') }}" class="btn btn-secondary">Tüm Bileşenleri Göster</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Bileşen Detay Modal Penceresi -->
+<div class="modal-backdrop" id="ingredientModal" hidden>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalIngredientTitle">
+    <button type="button" class="modal-close" id="closeIngredientModal" aria-label="Pencereyi kapat">×</button>
+    <div id="ingredientModalBody" class="modal-body"></div>
+  </div>
+</div>
+{% endblock %}

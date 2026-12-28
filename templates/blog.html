@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Cilt Bakım Blogu — SkinAI{% endblock %}
+{% block meta_description %}Akne, kuru cilt, yağlı cilt, hassas cilt, güneş koruyucu kullanımı ve aktif bileşenler hakkında bilimsel kaynaklara dayalı Türkçe rehberler.{% endblock %}
+
+{% block content %}
+<section class="page-hero compact-hero">
+  <div class="container">
+    <span class="section-kicker">Bilimsel Rehberler</span>
+    <h1 class="page-title">Cilt Bakım Blogu</h1>
+    <p class="page-subtitle">
+      Akne, kuru/yağlı/hassas cilt bakımı, güneş koruma ve aktif bileşenler hakkında kanıta dayalı, anlaşılır Türkçe makaleler.
+    </p>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <form method="get" action="{{ url_for('blog_page') }}" class="filter-bar">
+      <div class="search-wrap">
+        <label for="blogSearchInput" class="sr-only">Blog yazılarında ara</label>
+        <input type="search" id="blogSearchInput" name="q" value="{{ search_query }}" maxlength="80"
+               class="text-input" placeholder="Konu veya bileşen ara (ör. güneş koruyucu, retinol, akne)...">
+      </div>
+      {% if selected_category %}
+      <input type="hidden" name="kategori" value="{{ selected_category }}">
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Ara</button>
+      {% if search_query or selected_category %}
+      <a href="{{ url_for('blog_page') }}" class="btn btn-ghost">Sıfırla</a>
+      {% endif %}
+    </form>
+
+    <div class="chip-row" role="navigation" aria-label="Blog kategorileri">
+      <a href="{{ url_for('blog_page', q=search_query if search_query else None) }}"
+         class="filter-chip {% if not selected_category %}is-active{% endif %}">
+        Tüm Konular
+      </a>
+      {% for cat in categories %}
+      <a href="{{ url_for('blog_page', kategori=cat, q=search_query if search_query else None) }}"
+         class="filter-chip {% if selected_category == cat %}is-active{% endif %}">
+        {{ cat }}
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if posts %}
+    <div class="cards-grid cards-grid-3 mt-lg">
+      {% for post in posts %}
+      <article class="blog-card tone-{{ post.accent_tone }}">
+        <div class="blog-card-top">
+          <span class="category-tag">{{ post.category }}</span>
+          <span class="meta-subtle">{{ post.read_time }}</span>
+        </div>
+        <h2 class="blog-card-title">
+          <a href="{{ url_for('blog_detail_page', slug=post.slug) }}">{{ post.title }}</a>
+        </h2>
+        <p class="blog-card-excerpt">{{ post.excerpt }}</p>
+        <div class="blog-card-foot">
+          <span class="meta-subtle">{{ post.view_count }} okunma</span>
+          <a href="{{ url_for('blog_detail_page', slug=post.slug) }}" class="card-cta">Yazıyı oku →</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>Aramanızla eşleşen yazı bulunamadı</h3>
+      <p>Farklı bir anahtar kelime deneyebilir veya tüm kategorilere dönebilirsiniz.</p>
+      <a href="{{ url_for('blog_page') }}" class="btn btn-secondary">Tüm Yazıları Göster</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

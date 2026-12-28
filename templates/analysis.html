@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Kozmetik İçerik Analizi — SkinAI{% endblock %}
+{% block meta_description %}Kozmetik ürün INCI içerik listesini yapıştırın; her maddenin işlevini, uyumluluğunu ve bilimsel iddia gerçeklik sınırını yapay zekâ ile inceleyin.{% endblock %}
+
+{% block content %}
+<section class="page-hero compact-hero">
+  <div class="container">
+    <span class="section-kicker">INCI & Formülasyon Değerlendirmesi</span>
+    <h1 class="page-title">Yapay Zekâ Destekli İçerik Analizi</h1>
+    <p class="page-subtitle">
+      Kozmetik ürünün içerik listesini yapıştırın; maddelerin kullanım amaçlarını, işlevlerini, bilinen uyumluluklarını ve bilimsel gerçeklik sınırlarını görün.
+    </p>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container analysis-stack">
+    {% if not ai_status.ready %}
+    <div class="alert-banner alert-warning" role="alert">
+      <strong>Gemini API anahtarı yapılandırılmadı:</strong>
+      {{ ai_status.message }} SkinAI hiçbir koşulda sahte analiz üretmez. Lütfen <code>.env</code> dosyasını düzenleyip sunucuyu yeniden başlatın.
+    </div>
+    {% endif %}
+
+    <div class="panel-card analysis-input-card">
+      <form id="analysisForm">
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="productNameInput" class="field-label">Ürün adı veya türü (isteğe bağlı)</label>
+            <input type="text" id="productNameInput" maxlength="120" class="text-input"
+                   placeholder="Örn. Nemlendirici Yüz Serumu">
+          </div>
+          <div class="form-field">
+            <label for="marketingClaimInput" class="field-label">İncelemek istediğiniz ürün iddiası (isteğe bağlı)</label>
+            <input type="text" id="marketingClaimInput" maxlength="300" class="text-input"
+                   placeholder="Örn. 'Gözenekleri kalıcı olarak kapatır'">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <div class="field-label-row">
+            <label for="ingredientsInput" class="field-label">İçerik Listesi (INCI)</label>
+            <span class="char-counter" id="analysisCharCount">0 / 4000</span>
+          </div>
+          <textarea
+            id="ingredientsInput"
+            rows="5"
+            maxlength="4000"
+            class="text-input"
+            placeholder="Maddeleri virgülle ayırarak yapıştırın. Örn: Aqua, Glycerin, Niacinamide, Salicylic Acid, Panthenol, Phenoxyethanol"
+            required>{{ initial_query }}</textarea>
+        </div>
+
+        <div class="detected-preview" id="detectedPreview" hidden>
+          <span class="detected-label">Algılanan maddeler:</span>
+          <span id="detectedCount">0</span>
+        </div>
+
+        <div class="analysis-controls">
+          <div class="sample-pills">
+            <span class="sample-label">Örnek listeler:</span>
+            <button type="button" class="pill-btn" data-fill-target="ingredientsInput"
+                    data-fill-name="Niacinamide & Çinko Serumu"
+                    data-fill-claim="Gözenekleri kalıcı olarak yok eder ve sebumu dengeler"
+                    data-fill-value="Aqua, Niacinamide, Pentylene Glycol, Zinc PCA, Glycerin, Sodium Hyaluronate, Panthenol, Xanthan Gum, Phenoxyethanol, Citric Acid">
+              Dengeleyici Serum
+            </button>
+            <button type="button" class="pill-btn" data-fill-target="ingredientsInput"
+                    data-fill-name="C Vitamini Aydınlatıcı Serum"
+                    data-fill-claim="Lekeleri 3 günde tamamen siler"
+                    data-fill-value="Aqua, Ascorbic Acid, Ethoxydiglycol, Propanediol, Tocopherol, Ferulic Acid, Glycerin, Sodium Hyaluronate, Panthenol, Sodium Hydroxide">
+              C Vitamini Serumu
+            </button>
+            <button type="button" class="pill-btn" data-fill-target="ingredientsInput"
+                    data-fill-name="Seramidli Bariyer Kremi"
+                    data-fill-claim="Hassas cilt bariyerini destekler ve koruyucusuz değildir"
+                    data-fill-value="Aqua, Glycerin, Caprylic/Capric Triglyceride, Cetearyl Alcohol, Ceramide NP, Ceramide AP, Cholesterol, Squalane, Panthenol, Tocopherol, Carbomer, Phenoxyethanol, Ethylhexylglycerin">
+              Bariyer Kremi
+            </button>
+          </div>
+
+          <div class="analysis-btns">
+            <button type="button" class="btn btn-ghost" id="clearAnalysisBtn">Temizle</button>
+            <button type="submit" class="btn btn-primary" id="analyzeSubmitBtn">
+              <span class="btn-label">İçeriği Analiz Et</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="privacy-inline-note">
+        <span>Gizlilik:</span> Yapıştırılan içerik listeleri veritabanına kaydedilmez; yalnızca analiz yanıtını oluşturmak için backend üzerinden Google Gemini API'ye iletilir.
+      </div>
+    </div>
+
+    <div class="analysis-loading panel-card" id="analysisLoading" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <div>
+        <h3>İçerik maddeleri inceleniyor...</h3>
+        <p>Google Gemini her maddenin kozmetik işlevini, uyumluluk notlarını ve kanıt düzeyini Türkçe olarak hazırlıyor.</p>
+      </div>
+    </div>
+
+    <div class="alert-banner alert-error" id="analysisError" role="alert" hidden></div>
+
+    <div id="analysisResults" class="analysis-results" hidden></div>
+  </div>
+</section>
+{% endblock %}

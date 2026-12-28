@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Yapay Zekâ Asistanı — SkinAI{% endblock %}
+{% block meta_description %}Google Gemini destekli Türkçe cilt bakım asistanına rutinler, aktif bileşen uyumluluğu ve bilimsel cilt bakımı hakkında sorular sorun.{% endblock %}
+
+{% block content %}
+<section class="page-hero compact-hero">
+  <div class="container">
+    <span class="section-kicker">Google Gemini Destekli</span>
+    <h1 class="page-title">SkinAI Yapay Zekâ Asistanı</h1>
+    <p class="page-subtitle">
+      Cilt bakımı, aktif bileşen uyumluluğu ve günlük rutinler hakkında bilimsel kaynaklara dayalı Türkçe sorular sorun.
+    </p>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container assistant-layout">
+    <aside class="assistant-sidebar">
+      <div class="panel-card">
+        <h2 class="panel-title">Soru Bağlamı (İsteğe Bağlı)</h2>
+        <p class="panel-note">
+          Bu tercihler yalnızca mevcut sorunuza daha ilgili genel bilgi vermek için gönderilir; veritabanına kaydedilmez.
+        </p>
+
+        <div class="form-field">
+          <label for="skinTypeSelect" class="field-label">Cilt tipi tercihi</label>
+          <select id="skinTypeSelect" class="select-input">
+            {% for key, label in skin_types.items() %}
+            <option value="{{ key }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="routineTimeSelect" class="field-label">Konu odağı</label>
+          <select id="routineTimeSelect" class="select-input">
+            {% for key, label in routine_times.items() %}
+            <option value="{{ key }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2 class="panel-title">Örnek Sorular</h2>
+        <div class="starter-list">
+          <button type="button" class="starter-btn" data-starter="Sabah ve akşam temel, sade bir cilt bakım rutini nasıl oluşturulur?">
+            Sabah ve akşam temel rutin nasıl olmalı?
+          </button>
+          <button type="button" class="starter-btn" data-starter="Niacinamide ve C vitamini aynı rutinde birlikte kullanılabilir mi?">
+            Niacinamide ve C vitamini birlikte kullanılır mı?
+          </button>
+          <button type="button" class="starter-btn" data-starter="Hassas ciltler retinole başlarken nelere dikkat etmelidir?">
+            Hassas ciltler retinole nasıl başlamalı?
+          </button>
+          <button type="button" class="starter-btn" data-starter="Güneş koruyucu günde ne sıklıkla ve ne kadar sürülmelidir?">
+            Güneş koruyucu nasıl yenilenmeli?
+          </button>
+        </div>
+      </div>
+
+      <div class="disclaimer-box">
+        <strong>Tıbbi Bilgilendirme Sınırı</strong>
+        <p>
+          Bu asistan tıbbi teşhis koymaz, reçeteli ilaç veya hastalık tedavisi önermez ve dermatolog yerine geçmez.
+        </p>
+      </div>
+    </aside>
+
+    <div class="chat-shell">
+      <div class="chat-topbar">
+        <div class="chat-identity">
+          <span class="chat-avatar" aria-hidden="true">AI</span>
+          <div>
+            <strong>SkinAI Bilimsel Asistan</strong>
+            <small>
+              {% if ai_status.ready %}
+              Google Gemini API bağlantısı aktif ({{ ai_status.model }})
+              {% else %}
+              Yapılandırma gerekli — .env dosyasına GEMINI_API_KEY ekleyin
+              {% endif %}
+            </small>
+          </div>
+        </div>
+        <button type="button" id="clearChatBtn" class="btn btn-ghost btn-sm">Sohbeti Temizle</button>
+      </div>
+
+      {% if not ai_status.ready %}
+      <div class="alert-banner alert-warning" role="alert">
+        <strong>Gerçek Gemini API bağlantısı henüz hazır değil:</strong>
+        {{ ai_status.message }} Sahte yapay zekâ cevabı üretilmez. Kurulum adımları için proje klasöründeki <code>README.md</code> dosyasına bakabilirsiniz.
+      </div>
+      {% endif %}
+
+      <div class="chat-messages" id="chatMessages" aria-live="polite">
+        <div class="chat-welcome" id="chatWelcome">
+          <div class="welcome-mark" aria-hidden="true">✦</div>
+          <h3>Merhaba, size nasıl yardımcı olabilirim?</h3>
+          <p>
+            Bileşenlerin çalışma mantığını, rutin sırasını, nemlendirme prensiplerini veya güneş koruma alışkanlıklarını sorabilirsiniz.
+          </p>
+        </div>
+      </div>
+
+      <div class="chat-error" id="chatError" role="alert" hidden></div>
+
+      <form id="assistantForm" class="chat-composer">
+        <label for="assistantInput" class="sr-only">Cilt bakımıyla ilgili sorunuz</label>
+        <textarea
+          id="assistantInput"
+          rows="2"
+          maxlength="1500"
+          class="text-input chat-textarea"
+          placeholder="Cilt bakımı veya kozmetik bileşenlerle ilgili sorunuzu yazın... (Gönder: Enter, yeni satır: Shift+Enter)"
+          required></textarea>
+        <div class="composer-actions">
+          <span class="char-counter" id="assistantCharCount">0 / 1500</span>
+          <button type="submit" class="btn btn-primary" id="assistantSubmitBtn">
+            <span class="btn-label">Gönder</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
