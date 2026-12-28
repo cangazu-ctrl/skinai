@@ -1,1 +1,1 @@
-"""SkinAI yardımcı servisleri."""
+"""SkinAI SQLite veritabanı paketi."""
