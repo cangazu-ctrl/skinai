@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}SkinAI — Bilimsel Işıkla Cildini ve İçeriklerini Tanı{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">Bilimsel & Yapay Zekâ Destekli Dermatoloji Platformu</div>
+      <h1 class="hero-title">
+        Cilt bakımında <span class="title-italic">pazarlama gürültüsünü</span> değil, kanıta dayalı bilimi takip edin.
+      </h1>
+      <p class="hero-subtitle">
+        Ürün içerik listelerini saniyeler içinde madde madde çözümleyin, güvenilir kozmetik bileşenleri inceleyin ve Google Gemini destekli Türkçe asistandan genel cilt bakım bilgisi alın.
+      </p>
+      <div class="hero-cta-row">
+        <a href="{{ url_for('analysis_page') }}" class="btn btn-primary">
+          İçerik Analizi Başlat
+        </a>
+        <a href="{{ url_for('assistant_page') }}" class="btn btn-secondary">
+          AI Asistana Soru Sor
+        </a>
+      </div>
+
+      <div class="hero-metrics" aria-label="Platform özeti">
+        <div class="metric-item">
+          <span class="metric-value">{{ stats.ingredient_count }}</span>
+          <span class="metric-label">İncelenmiş Bileşen</span>
+        </div>
+        <div class="metric-divider" aria-hidden="true"></div>
+        <div class="metric-item">
+          <span class="metric-value">{{ stats.blog_count }}</span>
+          <span class="metric-label">Bilimsel Rehber Yazı</span>
+        </div>
+        <div class="metric-divider" aria-hidden="true"></div>
+        <div class="metric-item">
+          <span class="metric-value">INCI</span>
+          <span class="metric-label">Gerçek Gemini Analizi</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="visual-aura aura-pink"></div>
+      <div class="visual-aura aura-sage"></div>
+
+      <div class="botanical-card">
+        <div class="bottle-stage">
+          <svg viewBox="0 0 220 260" class="serum-svg" fill="none">
+            <ellipse cx="110" cy="232" rx="68" ry="12" fill="rgba(72,107,82,0.12)"/>
+            <rect x="92" y="28" width="36" height="32" rx="6" fill="#FFFFFF" stroke="#486B52" stroke-width="2"/>
+            <rect x="82" y="54" width="56" height="16" rx="5" fill="#486B52"/>
+            <path d="M104 70H116V84C116 84 148 88 152 122V210C152 222 142 230 130 230H90C78 230 68 222 68 210V122C72 88 104 84 104 84V70Z" fill="#FAF7F2" stroke="#486B52" stroke-width="2"/>
+            <path d="M72 150C92 140 128 158 148 146V210C148 219 140 226 130 226H90C80 226 72 219 72 210V150Z" fill="#DDE7DF"/>
+            <rect x="80" y="114" width="60" height="72" rx="10" fill="#FFFFFF" stroke="rgba(72,107,82,0.2)"/>
+            <text x="110" y="142" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="14" fill="#252321">SkinAI</text>
+            <line x1="92" y1="152" x2="128" y2="152" stroke="#E9BFC8" stroke-width="2" stroke-linecap="round"/>
+            <text x="110" y="168" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7.5" fill="#486B52" letter-spacing="1.2">INCI ANALİZ</text>
+            <circle cx="176" cy="96" r="22" fill="#F6E3E7" opacity="0.9"/>
+            <path d="M176 85C176 85 167 95 167 101C167 106 171 110 176 110C181 110 185 106 185 101C185 95 176 85 176 85Z" fill="#B96B7B" opacity="0.8"/>
+            <circle cx="44" cy="146" r="18" fill="#E6EFE8" opacity="0.95"/>
+            <path d="M36 149C42 138 52 138 53 138C53 138 53 149 43 155C40 157 37 154 36 149Z" fill="#486B52" opacity="0.85"/>
+          </svg>
+        </div>
+
+        <div class="float-chip chip-top">
+          <span class="chip-dot dot-sage"></span>
+          <div>
+            <strong>Niacinamide</strong>
+            <small>Bariyer · Yüksek Kanıt</small>
+          </div>
+        </div>
+
+        <div class="float-chip chip-mid">
+          <span class="chip-dot dot-pink"></span>
+          <div>
+            <strong>Salicylic Acid</strong>
+            <small>BHA · Gözenek Bakımı</small>
+          </div>
+        </div>
+
+        <div class="float-chip chip-bottom">
+          <span class="chip-dot dot-cream"></span>
+          <div>
+            <strong>Hyaluronic Acid</strong>
+            <small>Humektan · Nem Tutucu</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Yapay Zekâ İçerik Analiz Alanı -->
+<section class="section quick-analyze-section">
+  <div class="container">
+    <div class="quick-analyze-card">
+      <div class="qa-header">
+        <div>
+          <span class="section-kicker">Yapay Zekâ İçerik Analiz Alanı</span>
+          <h2 class="section-title">Ürünün içerik listesini yapıştırın, bilimsel olarak inceleyelim.</h2>
+          <p class="section-subtitle">
+            Ambalaj üzerindeki INCI listesini buraya ekleyin; SkinAI her bileşenin kullanım amacını, işlevini, bilinen uyumluluklarını ve iddia gerçeklik sınırını açıklasın.
+          </p>
+        </div>
+        <span class="status-badge {% if ai_status.ready %}badge-sage{% else %}badge-pink{% endif %}">
+          {% if ai_status.ready %}Gemini API Hazır{% else %}Gerçek API Anahtarı Bekleniyor{% endif %}
+        </span>
+      </div>
+
+      <form action="{{ url_for('analysis_page') }}" method="get" class="qa-form" id="homeAnalyzeForm">
+        <label for="homeInciInput" class="sr-only">Kozmetik ürün içerik listesi (INCI)</label>
+        <textarea
+          id="homeInciInput"
+          name="q"
+          rows="3"
+          maxlength="4000"
+          class="text-input qa-textarea"
+          placeholder="Örnek: Aqua, Niacinamide, Glycerin, Salicylic Acid, Panthenol, Sodium Hyaluronate, Phenoxyethanol"
+          required></textarea>
+
+        <div class="qa-footer">
+          <div class="sample-pills">
+            <span class="sample-label">Hızlı örnek:</span>
+            <button type="button" class="pill-btn" data-fill-target="homeInciInput"
+                    data-fill-value="Aqua, Glycerin, Niacinamide, Zinc PCA, Panthenol, Sodium Hyaluronate, Phenoxyethanol, Citric Acid">
+              Dengeleyici Serum
+            </button>
+            <button type="button" class="pill-btn" data-fill-target="homeInciInput"
+                    data-fill-value="Aqua, Salicylic Acid, Cocamidopropyl Betaine, Glycerin, Allantoin, Panthenol, Sodium Hydroxide, Phenoxyethanol">
+              BHA Temizleyici
+            </button>
+            <button type="button" class="pill-btn" data-fill-target="homeInciInput"
+                    data-fill-value="Aqua, Caprylic/Capric Triglyceride, Glycerin, Ceramide NP, Squalane, Tocopherol, Centella Asiatica Extract, Phenoxyethanol">
+              Bariyer Kremi
+            </button>
+          </div>
+          <button type="submit" class="btn btn-primary">Analiz Sayfasına Aktar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Popüler Cilt Bakım Yazıları -->
+<section class="section">
+  <div class="container">
+    <div class="section-head-row">
+      <div>
+        <span class="section-kicker">Cilt Bakım Blogu</span>
+        <h2 class="section-title">Popüler cilt bakım yazıları</h2>
+      </div>
+      <a href="{{ url_for('blog_page') }}" class="text-link">Tüm yazıları gör →</a>
+    </div>
+
+    <div class="cards-grid cards-grid-3">
+      {% for post in popular_posts %}
+      <article class="blog-card tone-{{ post.accent_tone }}">
+        <div class="blog-card-top">
+          <span class="category-tag">{{ post.category }}</span>
+          <span class="meta-subtle">{{ post.read_time }}</span>
+        </div>
+        <h3 class="blog-card-title">
+          <a href="{{ url_for('blog_detail_page', slug=post.slug) }}">{{ post.title }}</a>
+        </h3>
+        <p class="blog-card-excerpt">{{ post.excerpt }}</p>
+        <div class="blog-card-foot">
+          <span class="meta-subtle">{{ post.view_count }} okunma</span>
+          <a href="{{ url_for('blog_detail_page', slug=post.slug) }}" class="card-cta">Rehberi oku →</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- En Çok İncelenen Kozmetik Bileşenler -->
+<section class="section section-cream-band">
+  <div class="container">
+    <div class="section-head-row">
+      <div>
+        <span class="section-kicker">Bileşen Kütüphanesi</span>
+        <h2 class="section-title">En çok incelenen kozmetik bileşenler</h2>
+      </div>
+      <a href="{{ url_for('ingredients_page') }}" class="text-link">Kütüphaneyi keşfet →</a>
+    </div>
+
+    <div class="ingredients-strip">
+      {% for ing in top_ingredients %}
+      <a href="{{ url_for('ingredients_page', incele=ing.slug) }}" class="ingredient-mini-card">
+        <div class="mini-card-head">
+          <span class="evidence-pill evidence-{{ 'high' if ing.evidence_level == 'Yüksek' else 'medium' }}">
+            {{ ing.evidence_level }} Kanıt
+          </span>
+          <span class="meta-subtle">{{ ing.view_count }}</span>
+        </div>
+        <h3 class="mini-ing-name">{{ ing.name }}</h3>
+        <p class="mini-ing-tr">{{ ing.turkish_name }}</p>
+        <span class="func-pill">{{ ing.function_category }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Bilimsel İlkeler ve Güvenlik -->
+<section class="section">
+  <div class="container">
+    <div class="principles-grid">
+      <div class="principle-card">
+        <span class="principle-icon icon-sage" aria-hidden="true">01</span>
+        <h3>Kanıta Dayalı İçerik</h3>
+        <p>Bilimsel dayanağı olmayan veya abartılı pazarlama iddialarını gerçekmiş gibi sunmaz; kanıt sınırlarını şeffafça belirtir.</p>
+      </div>
+      <div class="principle-card">
+        <span class="principle-icon icon-pink" aria-hidden="true">02</span>
+        <h3>Gizlilik ve Güvenlik</h3>
+        <p>Gemini API anahtarı yalnızca sunucudaki <code>.env</code> dosyasında tutulur; kişisel sorularınız veya içerik listeleriniz izinsiz saklanmaz.</p>
+      </div>
+      <div class="principle-card">
+        <span class="principle-icon icon-cream" aria-hidden="true">03</span>
+        <h3>Tıbbi Sınır Bilinci</h3>
+        <p>SkinAI teşhis koymaz, hastalık tedavisi önermez ve dermatolog yerine geçmez. Klinik belirtilerde uzmana yönlendirir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

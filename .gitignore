@@ -1,0 +1,30 @@
+# Gizli ortam değişkenleri
+.env
+.env.*
+!.env.example
+
+# Python önbellek ve sanal ortam
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+
+# SQLite veritabanı ve yerel dosyalar
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+
+# IDE / Spyder ayarları
+.spyproject/
+.vscode/
+.idea/
+*.log
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
